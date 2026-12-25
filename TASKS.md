@@ -1,0 +1,23 @@
+# Krikbuzz Live — Tasks Checklist
+
+- [x] Inspect Windows environment (Java 25, Maven 3.10.3, Node 24, npm 11, Git 2.53, Docker 29, MySQL 8.0.46)
+- [x] Initialize Git repository and monorepo structure
+- [x] Create `.gitignore`, `.env.example`, `database/init.sql`
+- [x] Create `backend/pom.xml` and `application.yml`
+- [x] Create Flyway migrations `V1__init_schema.sql` and `V2__seed_teams_players.sql`
+- [x] Implement JPA entities and Spring Data repositories
+- [x] Implement JWT, BCrypt, `SecurityConfig`, `GlobalExceptionHandler`, `AuthController`
+- [x] Implement `CricketUtils`, `MatchService`, `SimulatorLeadershipService`, `CricketSimulatorService`, `SimulatorScheduler`
+- [x] Implement native WebSocket (`ClientSession`, `MatchEventBroadcaster`, `MatchWebSocketHandler`, `WebSocketConfig`)
+- [x] Implement Redis Pub/Sub bridge (`RedisConfig`, `RedisEventBridge`)
+- [x] Implement `PredictionService`, `PredictionController`
+- [x] Implement `ChatService`, `ChatController`
+- [x] Implement `AiProvider`, `GeminiAiProvider`, `AiGuardrails`, `AiService`, `AiController`, `AdminController`
+- [ ] Verify backend compiles and passes `mvn test`
+- [ ] Build React + Vite + Tailwind frontend (all 10 pages + responsive mobile nav + dark/light theme + PWA + Voice Ask)
+- [ ] Verify frontend builds cleanly (`npm run build`) and passes Vitest tests
+- [ ] Create Postman collection & environment
+- [ ] Create Dockerfiles, `docker-compose.yml`, `docker-compose.scale.yml`, `nginx/nginx.conf`, GitHub Actions CI
+- [ ] Create executable WebSocket 50-client load test, reconnect test, and API contract test scripts
+- [ ] Write comprehensive documentation (`README.md`, `docs/*.md`, `TEST_RESULTS.md`, `REQUIREMENTS_TRACEABILITY.md`)
+- [ ] Run Git commits and provide final report

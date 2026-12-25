@@ -1,0 +1,105 @@
+{
+  "info": {
+    "name": "Krikbuzz Live API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Mandatory API contract & negative test cases for Krikbuzz Live."
+  },
+  "item": [
+    {
+      "name": "Health Check",
+      "request": { "method": "GET", "url": "{{baseUrl}}/api/health" }
+    },
+    {
+      "name": "Signup Fan",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\"email\":\"fan@example.com\",\"password\":\"SecurePassword123!\",\"name\":\"Cricket Fan\"}" },
+        "url": "{{baseUrl}}/api/auth/signup"
+      }
+    },
+    {
+      "name": "Login Fan",
+      "event": [{ "listen": "test", "script": { "exec": ["const j = pm.response.json(); if (j.token) pm.environment.set('token', j.token);"] } }],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\"email\":\"fan@example.com\",\"password\":\"SecurePassword123!\"}" },
+        "url": "{{baseUrl}}/api/auth/login"
+      }
+    },
+    {
+      "name": "List Matches",
+      "request": { "method": "GET", "url": "{{baseUrl}}/api/matches" }
+    },
+    {
+      "name": "Get Balls Replay",
+      "request": { "method": "GET", "url": "{{baseUrl}}/api/matches/{{matchId}}/balls?since={{lastSeq}}" }
+    },
+    {
+      "name": "Get Scorecard",
+      "request": { "method": "GET", "url": "{{baseUrl}}/api/matches/{{matchId}}/scorecard" }
+    },
+    {
+      "name": "Submit Prediction",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Authorization", "value": "Bearer {{token}}" }
+        ],
+        "body": { "mode": "raw", "raw": "{\"innings\":{{innings}},\"over\":{{nextOver}},\"bucket\":\"6-10\"}" },
+        "url": "{{baseUrl}}/api/matches/{{matchId}}/predictions"
+      }
+    },
+    {
+      "name": "Get Leaderboard",
+      "request": { "method": "GET", "url": "{{baseUrl}}/api/matches/{{matchId}}/leaderboard" }
+    },
+    {
+      "name": "Post Chat (Clean)",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Authorization", "value": "Bearer {{token}}" }
+        ],
+        "body": { "mode": "raw", "raw": "{\"text\":\"What a brilliant six!\"}" },
+        "url": "{{baseUrl}}/api/matches/{{matchId}}/chat"
+      }
+    },
+    {
+      "name": "Post Chat (Abusive - Expect 422)",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Authorization", "value": "Bearer {{token}}" }
+        ],
+        "body": { "mode": "raw", "raw": "{\"text\":\"You are an idiot!\"}" },
+        "url": "{{baseUrl}}/api/matches/{{matchId}}/chat"
+      }
+    },
+    {
+      "name": "Ask the Match",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\"question\":\"Who is the top scorer?\"}" },
+        "url": "{{baseUrl}}/api/matches/{{matchId}}/ask"
+      }
+    },
+    {
+      "name": "Simulate (Admin Only)",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Authorization", "value": "Bearer {{adminToken}}" }
+        ],
+        "body": { "mode": "raw", "raw": "{\"balls\":1}" },
+        "url": "{{baseUrl}}/api/matches/{{matchId}}/simulate"
+      }
+    }
+  ]
+}
