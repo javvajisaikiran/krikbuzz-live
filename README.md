@@ -47,6 +47,36 @@ Two-instance Redis-scaled stack (G1):
 docker compose -f docker-compose.scale.yml up --build
 ```
 
+## Test Logins
+| Role | Email | Password | Notes |
+|---|---|---|---|
+| `admin` | `admin@krikbuzz.live` | `AdminKrikbuzz123!` | Seeded via `ADMIN_EMAIL` / `ADMIN_PASSWORD` env vars (`AdminBootstrap.java`) |
+| `fan` | Register via `/signup` | Min 8 chars | Public `POST /api/auth/signup` always creates a `fan` role account |
+
+## Environment Configuration (`.env.example`)
+See [`.env.example`](.env.example) for all required variables (`MYSQL_DATABASE`, `MYSQL_HOST`, `MYSQL_PORT`, `MYSQL_USER`, `MYSQL_PASSWORD`, `JWT_SECRET`, `ADMIN_EMAIL`, `ADMIN_PASSWORD`, `AI_PROVIDER`, `GEMINI_API_KEY`, `GEMINI_MODEL`, `REDIS_HOST`, `REDIS_PORT`, `SIMULATOR_INTERVAL_MS`, `FRONTEND_URL`, `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`). Never commit real secrets.
+
+## Feature Status
+| Feature | Status | Notes |
+|---|---|---|
+| M1: Auth & RBAC (`signup`, `login`, JWT, BCrypt, `fan`/`admin`) | Tested & Passed | Verified in `KrikbuzzIntegrationTest` |
+| M2: Continuous T20 Simulator (`demo`) & Base-6 Cricket Engine | Tested & Passed | Verified restart state recovery (`lastSeq=534`, cycle `#3`) |
+| M3: Native WebSocket (`/ws?matchId=...&since=...`) & Replay | Implemented | Replay high-water mark, buffering, dedup; live 50-client script ready at `tests/load/ws-load-test.mjs` |
+| M4: Over Predictions (`0-5`, `6-10`, `11+`) & Live Leaderboard | Tested & Passed | Locked on first delivery, 10/3/0 scoring, deterministic tie-break |
+| M5: Fan Chat (5-in-10s rate limit `429`, moderation `422`) | Tested & Passed | Verified in `KrikbuzzIntegrationTest` and `AiGuardrailsTest` |
+| M6: Gemini AI Commentary, Ask the Match, Moderation | Implemented | Deterministic grounding + numeric validation verified; live Gemini API call requires `GEMINI_API_KEY` |
+| M7: React 18 + Vite + Tailwind UI (10 pages, dark/light, mobile) | Tested & Built | `npm test` (2/2) and `npm run build` passed |
+| G1: Redis Pub/Sub Scaling (2 backend instances) | Implemented | Configured in `docker-compose.scale.yml` + `nginx/nginx-scale.conf` |
+| G2: AI Innings Summary | Implemented | Persisted in `innings_summaries` table |
+| Bonus: PWA, Wicket Alerts, Voice Ask the Match | Implemented | `manifest.json`, `sw.js`, Notification API, Web Speech API |
+| Live MySQL 8.0 / Docker Compose / Public Deploy | Blocked | Awaiting local `MYSQL_PASSWORD`, running Docker daemon, and hosting credentials |
+
+## AI Usage Log
+| Tool / Area | Usage |
+|---|---|
+| Antigravity (AI Coding Assistant) | Designed and scaffolded the monorepo, Spring Boot backend, Flyway migrations, React frontend, tests, Docker/Nginx configs, Postman collection, and docs. All backend/frontend builds and tests were executed and verified locally. |
+| Google Gemini API (`gemini-2.0-flash`) | Runtime integration in `GeminiAiProvider.java` and `AiService.java` for async non-blocking ball-by-ball commentary, layered chat moderation, innings summaries, and phrasing grounded Ask the Match responses (strictly validated against backend-calculated facts). |
+
 ## Mandatory API Contract
 | Method | Path | Auth | Description |
 |---|---|---|---|
@@ -62,20 +92,17 @@ docker compose -f docker-compose.scale.yml up --build
 | `POST` | `/api/matches/:id/ask` | Public | Grounded Ask the Match Q&A |
 | `POST` | `/api/matches/:id/simulate` | Admin only | Pause/resume/step/nextCycle simulation |
 
-## Testing
+## Local Fallback Profile (`local`)
+If MySQL credentials are not yet configured locally, run the backend with the persistent H2 MySQL-mode file profile (and port `8081` if `8080` is occupied):
 ```powershell
-# Backend unit + integration tests
-cd backend && mvn test
-
-# Frontend unit tests + production build
-cd frontend && npm test && npm run build
-
-# Native WebSocket 50-client load test (requires running backend)
-node tests/load/ws-load-test.mjs --url ws://localhost:8080 --matchId demo --clients 50 --duration 15
+cd backend
+$env:SPRING_PROFILES_ACTIVE="local"
+$env:SERVER_PORT="8081"
+mvn spring-boot:run
 ```
 
 ## Documentation
-- [Architecture](docs/ARCHITECTURE.md)
+- [Architecture (Root)](ARCHITECTURE.md) | [Docs Architecture](docs/ARCHITECTURE.md)
 - [WebSocket Replay Design](docs/WEBSOCKET_REPLAY.md)
 - [AI Guardrails](docs/AI_GUARDRAILS.md)
 - [Technical Walkthrough & Interview Q&A](docs/WALKTHROUGH.md)
