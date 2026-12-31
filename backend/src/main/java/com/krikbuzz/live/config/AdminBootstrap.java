@@ -22,8 +22,11 @@ public class AdminBootstrap implements ApplicationRunner {
     public AdminBootstrap(
             UserRepository userRepository, PasswordEncoder passwordEncoder,
             @Value("${krikbuzz.admin.email:admin@krikbuzz.live}") String email,
-            @Value("${krikbuzz.admin.password:AdminKrikbuzz123!}") String password,
+            @Value("${krikbuzz.admin.password}") String password,
             @Value("${krikbuzz.admin.name:Krikbuzz Admin}") String name) {
+        if (password == null || password.isBlank()) {
+            throw new IllegalArgumentException("ADMIN_PASSWORD must be configured");
+        }
         this.userRepository = userRepository; this.passwordEncoder = passwordEncoder;
         this.email = email.trim().toLowerCase(); this.password = password; this.name = name;
     }

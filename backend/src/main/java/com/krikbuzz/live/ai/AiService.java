@@ -131,13 +131,15 @@ public class AiService {
             if (cur == null || cur.batting().isEmpty()) return new AskResponse(UNSUPPORTED_ANSWER, "deterministic", true, seq, innId);
             BattingRowDto t = cur.batting().stream().max(Comparator.comparingInt(BattingRowDto::runs).thenComparing(b -> -b.balls())).orElseThrow();
             String ans = String.format("%s is the top scorer in the current innings with %d runs off %d balls (SR %.2f).", t.player(), t.runs(), t.balls(), t.strikeRate());
-            return polishOrReturn(trimmed, ans, Set.of(String.valueOf(t.runs()), String.valueOf(t.balls()), String.format(Locale.US, "%.2f", t.strikeRate())), seq, innId);
+            return polishOrReturn(trimmed, ans, Set.copyOf(List.of(
+                    String.valueOf(t.runs()), String.valueOf(t.balls()), String.format(Locale.US, "%.2f", t.strikeRate()))), seq, innId);
         }
         if (q.contains("most wickets") || q.contains("best bowler") || q.contains("top bowler")) {
             if (cur == null || cur.bowling().isEmpty()) return new AskResponse(UNSUPPORTED_ANSWER, "deterministic", true, seq, innId);
             BowlingRowDto t = cur.bowling().stream().max(Comparator.comparingInt(BowlingRowDto::wickets).thenComparing(b -> -b.runs())).orElseThrow();
             String ans = String.format("%s leads the bowling with %d wicket(s) for %d runs in %s overs (econ %.2f).", t.player(), t.wickets(), t.runs(), t.overs(), t.economy());
-            return polishOrReturn(trimmed, ans, Set.of(String.valueOf(t.wickets()), String.valueOf(t.runs()), t.overs(), String.format(Locale.US, "%.2f", t.economy())), seq, innId);
+            return polishOrReturn(trimmed, ans, Set.copyOf(List.of(
+                    String.valueOf(t.wickets()), String.valueOf(t.runs()), t.overs(), String.format(Locale.US, "%.2f", t.economy()))), seq, innId);
         }
         if (q.contains("six") || q.contains("6s")) {
             long c = balls.stream().filter(b -> b.getBatterRuns() == 6).count();

@@ -13,6 +13,12 @@ flowchart LR
     B1 -. Async .-> Gemini["Google Gemini API"]
 ```
 
+## Local ports and data isolation
+
+The default local frontend uses port `5173`; Spring Boot serves both REST and WebSocket traffic on `5000`. Vite proxies `/api` and `/ws` to the configured backend URL. In Docker, the frontend proxy is host-mapped to `FRONTEND_PORT`, the single backend is host-mapped to `BACKEND_PORT`, and MySQL/Redis remain private to the Compose network.
+
+The application connects only to the dedicated `krikbuzz_db` schema using the `krikbuzz_app` account. The local H2 fallback retains its separate `krikbuzz_local` file. Compose uses project-scoped, separate persistent volumes for the single- and two-instance stacks. No connection is configured for `productdb`, `userdb`, `orderdb`, or `paymentdb`. Ports `8080`–`8084` and `8761` are reserved and must not be assigned to Krikbuzz Live.
+
 ## Database ER Diagram
 
 ```mermaid

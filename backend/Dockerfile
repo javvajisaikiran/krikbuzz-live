@@ -9,5 +9,5 @@ WORKDIR /app
 RUN addgroup -S krikbuzz && adduser -S krikbuzz -G krikbuzz
 COPY --from=build /app/target/*.jar app.jar
 USER krikbuzz
-EXPOSE 8080
+EXPOSE 5000
 ENTRYPOINT ["java", "-jar", "/app/app.jar"]

@@ -15,7 +15,7 @@ public class WebSocketConfig implements WebSocketConfigurer {
 
     public WebSocketConfig(
             MatchWebSocketHandler handler,
-            @Value("${krikbuzz.cors.allowed-origins:http://localhost:5173,http://localhost:3000,http://localhost:80}") String origins) {
+            @Value("${krikbuzz.cors.allowed-origins:http://localhost:5173,http://localhost:5174}") String origins) {
         this.handler = handler;
         this.allowedOrigins = Arrays.stream(origins.split(",")).map(String::trim).filter(s -> !s.isEmpty()).toArray(String[]::new);
     }

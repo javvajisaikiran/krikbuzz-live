@@ -5,6 +5,7 @@ import api, { extractErrorMessage } from '../services/api';
 import { useMatchSocket } from '../hooks/useMatchSocket';
 import ScoreboardHero from '../components/ScoreboardHero';
 import { getDeliveryBadge, formatTime, saveScorecardCache, loadScorecardCache } from '../utils/formatters';
+import { mergeBalls } from '../utils/liveFeed';
 
 export default function LiveMatchPage() {
   const { id = 'demo' } = useParams();
@@ -14,28 +15,30 @@ export default function LiveMatchPage() {
   const [summaries, setSummaries] = useState([]);
   const [error, setError] = useState('');
   const [staleCache, setStaleCache] = useState(false);
-  const seenSeqs = useRef(new Set());
+  const latestScoreSeq = useRef(0);
+  const ballsRef = useRef([]);
+  const scoreRef = useRef(null);
 
   const mergeBall = useCallback((incoming) => {
     if (!incoming || typeof incoming.seq !== 'number') return;
-    if (seenSeqs.current.has(incoming.seq)) return;
-    seenSeqs.current.add(incoming.seq);
-    setBalls((prev) => {
-      const next = [incoming, ...prev];
-      next.sort((a, b) => b.seq - a.seq);
-      return next.slice(0, 120);
-    });
-    if (incoming.score) setScore(incoming.score);
+    const merged = mergeBalls(ballsRef.current, [incoming]);
+    ballsRef.current = merged;
+    setBalls(merged);
+    if (incoming.seq >= latestScoreSeq.current && incoming.score) {
+      latestScoreSeq.current = incoming.seq;
+      scoreRef.current = incoming.score;
+      setScore(incoming.score);
+    }
   }, []);
 
   const updateCommentary = useCallback((msg) => {
-    setBalls((prev) =>
-      prev.map((b) =>
-        b.seq === msg.seq
-          ? { ...b, commentary: msg.commentary, commentarySource: msg.commentarySource, commentaryStatus: msg.commentaryStatus }
-          : b
-      )
+    const updated = ballsRef.current.map((ball) =>
+      ball.seq === msg.seq
+        ? { ...ball, commentary: msg.commentary, commentarySource: msg.commentarySource, commentaryStatus: msg.commentaryStatus }
+        : ball
     );
+    ballsRef.current = updated;
+    setBalls(updated);
   }, []);
 
   const { status, lastSeq, lastUpdated, syncSeq, reconnectNow } = useMatchSocket(id, {
@@ -45,6 +48,15 @@ export default function LiveMatchPage() {
       if (s) setSummaries((prev) => [s, ...prev.filter((x) => x.innings !== s.innings)]);
     },
   });
+
+  useEffect(() => {
+    ballsRef.current = [];
+    scoreRef.current = null;
+    latestScoreSeq.current = 0;
+    setMatch(null);
+    setScore(null);
+    setBalls([]);
+  }, [id]);
 
   const loadSnapshot = useCallback(async () => {
     try {
@@ -56,20 +68,40 @@ export default function LiveMatchPage() {
         api.get(`/api/matches/${id}/summaries`),
       ]);
       setMatch(mRes.data);
-      setScore(mRes.data.currentScore);
+      const snapshotSeq = Math.max(
+        Number(mRes.data.lastSeq) || 0,
+        ...(bRes.data?.balls || []).map((ball) => Number(ball.seq) || 0)
+      );
+      const hasNewerLiveScore = latestScoreSeq.current > snapshotSeq;
+      if (!hasNewerLiveScore) {
+        latestScoreSeq.current = snapshotSeq;
+        scoreRef.current = mRes.data.currentScore;
+        setScore(mRes.data.currentScore);
+      }
       setSummaries(sRes.data || []);
       const allBalls = bRes.data?.balls || [];
-      seenSeqs.current = new Set(allBalls.map((b) => b.seq));
-      const sorted = [...allBalls].sort((a, b) => b.seq - a.seq).slice(0, 120);
-      setBalls(sorted);
-      if (sorted[0]) syncSeq(sorted[0].seq);
-      saveScorecardCache(id, { match: mRes.data, score: mRes.data.currentScore, balls: sorted });
+      const merged = mergeBalls(ballsRef.current, allBalls);
+      ballsRef.current = merged;
+      setBalls(merged);
+      if (snapshotSeq > 0) syncSeq(snapshotSeq);
+      saveScorecardCache(id, {
+        match: mRes.data,
+        score: scoreRef.current,
+        balls: merged,
+      });
     } catch (err) {
       const cached = loadScorecardCache(id);
       if (cached?.data) {
         setMatch(cached.data.match);
-        setScore(cached.data.score);
-        setBalls(cached.data.balls || []);
+        const cachedSeq = Number(cached.data.match?.lastSeq) || 0;
+        if (cachedSeq >= latestScoreSeq.current) {
+          latestScoreSeq.current = cachedSeq;
+          scoreRef.current = cached.data.score;
+          setScore(cached.data.score);
+        }
+        const merged = mergeBalls(ballsRef.current, cached.data.balls || []);
+        ballsRef.current = merged;
+        setBalls(merged);
         setStaleCache(true);
       }
       setError(extractErrorMessage(err, 'Unable to load match data'));

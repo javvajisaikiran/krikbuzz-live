@@ -21,3 +21,21 @@
 - [ ] Create executable WebSocket 50-client load test, reconnect test, and API contract test scripts
 - [ ] Write comprehensive documentation (`README.md`, `docs/*.md`, `TEST_RESULTS.md`, `REQUIREMENTS_TRACEABILITY.md`)
 - [ ] Run Git commits and provide final report
+
+## Current Submission Verification (2026-12-27)
+
+- [x] Review the supplied original problem statement and compare the existing project against it.
+- [x] Move local host defaults to frontend `5173` and backend/API/WebSocket `5000`; keep MySQL and Redis private in Docker.
+- [x] Preserve dedicated `krikbuzz_db` and the existing local H2 file; configure a schema-scoped Compose user and separate Compose networks.
+- [x] Add environment-based port/API proxy settings and update README, architecture diagrams, Nginx, Docker and load-test defaults.
+- [x] Remove built-in JWT/admin secrets; require configured values and reject JWT secrets shorter than 32 characters.
+- [x] Fix stale live-feed snapshot reconciliation, explicit chat/prediction fetch errors, and accessible controls; add focused frontend regression tests.
+- [x] Fix duplicate numeric facts causing a 400 in Ask the Match; selected Java tests rerun successfully (8 passed, 0 failed).
+- [ ] Run the new `AiServiceTest`; VS Code test discovery did not include this newly added test.
+- [ ] Run frontend Vitest tests and production build; terminal execution is blocked because PowerShell and `cmd.exe` are unavailable in this environment.
+- [ ] Verify that host ports `5173`, `5000`, and optional `6380` are free before launching any service; no listener check was possible here.
+- [ ] Start Docker Compose and verify runtime database isolation without connecting to any other project's databases.
+- [ ] Verify WebSocket latency/replay and the simulator live cadence against a running backend.
+- [ ] Complete Git status/remotes/history and secret-scan checks in a working Git terminal.
+- [ ] Obtain repository visibility and publishing approval before any GitHub push; public repository search returned no result, but a private repository cannot be ruled out.
+- [ ] Configure hosting, deploy, and verify the public URL in an unauthenticated/incognito session; no deployment credentials or URL are available.

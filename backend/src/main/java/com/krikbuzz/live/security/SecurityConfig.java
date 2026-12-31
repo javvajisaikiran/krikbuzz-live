@@ -33,7 +33,7 @@ public class SecurityConfig {
 
     public SecurityConfig(
             JwtAuthenticationFilter jwtFilter,
-            @Value("${krikbuzz.cors.allowed-origins:http://localhost:5173,http://localhost:3000,http://localhost:80}") String allowedOrigins,
+            @Value("${krikbuzz.cors.allowed-origins:http://localhost:5173,http://localhost:5174}") String allowedOrigins,
             ObjectMapper objectMapper) {
         this.jwtFilter = jwtFilter;
         this.allowedOrigins = Arrays.stream(allowedOrigins.split(",")).map(String::trim).filter(s -> !s.isEmpty()).toList();

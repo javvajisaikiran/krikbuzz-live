@@ -2,7 +2,7 @@
 /**
  * Executable native WebSocket 50-client performance & reconnect test.
  * Usage:
- *   node tests/load/ws-load-test.mjs --url ws://localhost:8080 --matchId demo --clients 50 --duration 15
+ *   node tests/load/ws-load-test.mjs --url ws://localhost:5000 --matchId demo --clients 50 --duration 15
  */
 const args = Object.fromEntries(
   process.argv.slice(2).reduce((acc, cur, idx, arr) => {
@@ -11,7 +11,7 @@ const args = Object.fromEntries(
   }, [])
 );
 
-const WS_BASE = (args.url || 'ws://localhost:8080').replace(/\/+$/, '');
+const WS_BASE = (args.url || 'ws://localhost:5000').replace(/\/+$/, '');
 const MATCH_ID = args.matchId || 'demo';
 const NUM_CLIENTS = Number(args.clients || 50);
 const DURATION_SEC = Number(args.duration || 15);

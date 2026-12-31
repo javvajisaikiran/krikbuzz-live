@@ -18,8 +18,8 @@ import org.springframework.data.redis.listener.RedisMessageListenerContainer;
 public class RedisConfig {
     @Bean
     public LettuceConnectionFactory redisConnectionFactory(
-            @Value("${spring.data.redis.host:localhost}") String host,
-            @Value("${spring.data.redis.port:6379}") int port,
+            @Value("${spring.data.redis.host:krikbuzz-redis}") String host,
+            @Value("${spring.data.redis.port:6380}") int port,
             @Value("${spring.data.redis.password:}") String password) {
         RedisStandaloneConfiguration cfg = new RedisStandaloneConfiguration(host, port);
         if (password != null && !password.isBlank()) cfg.setPassword(password);

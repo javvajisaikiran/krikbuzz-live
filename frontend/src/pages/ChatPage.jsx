@@ -1,4 +1,4 @@
-import { useEffect, useState, useRef } from 'react';
+import { useEffect, useState, useRef, useCallback } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { Send, Loader2, ShieldAlert } from 'lucide-react';
 import toast from 'react-hot-toast';
@@ -14,6 +14,8 @@ export default function ChatPage() {
   const [text, setText] = useState('');
   const [sending, setSending] = useState(false);
   const [feedback, setFeedback] = useState('');
+  const [historyLoading, setHistoryLoading] = useState(true);
+  const [historyError, setHistoryError] = useState('');
   const bottomRef = useRef(null);
   const seenIds = useRef(new Set());
 
@@ -25,15 +27,33 @@ export default function ChatPage() {
     },
   });
 
-  useEffect(() => {
-    api.get(`/api/matches/${id}/chat`)
-      .then((res) => {
-        const list = res.data?.messages || [];
-        seenIds.current = new Set(list.map((m) => m.id));
-        setMessages(list);
-      })
-      .catch(() => {});
+  const loadHistory = useCallback(async () => {
+    setHistoryLoading(true);
+    setHistoryError('');
+    try {
+      const res = await api.get(`/api/matches/${id}/chat`);
+      const list = res.data?.messages || [];
+      setMessages((current) => {
+        const byId = new Map(current.map((message) => [message.id, message]));
+        for (const message of list) {
+          if (!byId.has(message.id)) byId.set(message.id, message);
+        }
+        const merged = [...byId.values()].sort(
+          (a, b) => new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime()
+        );
+        seenIds.current = new Set(merged.map((message) => message.id));
+        return merged;
+      });
+    } catch (err) {
+      setHistoryError(extractErrorMessage(err, 'Unable to load chat history'));
+    } finally {
+      setHistoryLoading(false);
+    }
   }, [id]);
+
+  useEffect(() => {
+    loadHistory();
+  }, [loadHistory]);
 
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: 'smooth' });
@@ -80,7 +100,19 @@ export default function ChatPage() {
 
       <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-navy-900 overflow-hidden flex flex-col h-[540px]">
         <div className="flex-1 overflow-y-auto p-4 space-y-3 scrollbar-thin">
-          {messages.length === 0 ? (
+          {historyError && (
+            <div role="alert" className="flex items-center justify-between gap-3 rounded-lg bg-rose-500/10 p-3 text-sm text-rose-600 dark:text-rose-400">
+              <span>{historyError}</span>
+              <button type="button" onClick={loadHistory} className="font-semibold underline">
+                Retry
+              </button>
+            </div>
+          )}
+          {historyLoading && messages.length === 0 ? (
+            <div className="h-full flex items-center justify-center text-sm text-slate-500">
+              Loading chat history...
+            </div>
+          ) : messages.length === 0 ? (
             <div className="h-full flex items-center justify-center text-sm text-slate-500">
               No messages yet. Say hello to fellow cricket fans!
             </div>
@@ -123,6 +155,7 @@ export default function ChatPage() {
               <div className="relative flex-1">
                 <input
                   type="text"
+                  aria-label="Chat message"
                   maxLength={300}
                   value={text}
                   onChange={(e) => setText(e.target.value)}

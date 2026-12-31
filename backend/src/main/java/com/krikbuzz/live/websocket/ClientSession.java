@@ -97,7 +97,7 @@ public class ClientSession {
             if (!session.isOpen()) { closed.set(true); return; }
             try {
                 synchronized (session) { session.sendMessage(new TextMessage(msg)); }
-            } catch (IOException ex) { close(); return; }
+            } catch (IOException | IllegalStateException ex) { close(); return; }
         }
     }
 

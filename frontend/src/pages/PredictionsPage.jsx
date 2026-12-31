@@ -19,13 +19,15 @@ export default function PredictionsPage() {
   const [selected, setSelected] = useState('6-10');
   const [submitting, setSubmitting] = useState(false);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState('');
 
   const load = useCallback(async () => {
+    setLoadError('');
     try {
       const res = await api.get(`/api/matches/${id}/predictions/status`);
       setStatusData(res.data);
-    } catch {
-      // handled silently for unauthenticated guests
+    } catch (err) {
+      setLoadError(extractErrorMessage(err, 'Unable to load prediction status'));
     } finally {
       setLoading(false);
     }
@@ -99,6 +101,15 @@ export default function PredictionsPage() {
         </Link>
       </div>
 
+      {loadError && (
+        <div role="alert" className="flex items-center justify-between gap-3 rounded-xl bg-rose-500/10 p-3 text-sm text-rose-600 dark:text-rose-400">
+          <span>{loadError}</span>
+          <button type="button" onClick={load} className="font-semibold underline">
+            Retry
+          </button>
+        </div>
+      )}
+
       <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-navy-900 p-6 space-y-5">
         <div className="flex items-center justify-between flex-wrap gap-2">
           <div>
@@ -131,6 +142,7 @@ export default function PredictionsPage() {
                   key={b.id}
                   type="button"
                   onClick={() => setSelected(b.id)}
+                  aria-pressed={selected === b.id}
                   className={`p-4 rounded-xl border text-left transition-all ${
                     selected === b.id
                       ? 'border-emerald-500 bg-emerald-500/15 ring-2 ring-emerald-500/30'
